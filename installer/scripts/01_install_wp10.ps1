@@ -104,12 +104,13 @@ Invoke-Adb -Serial $dev.Serial -ArgsList @("reboot", "bootloader") -IgnoreError 
 $fbReady = $false
 for ($t = 0; $t -lt 30; $t++) {
     Start-Sleep -Seconds 1
-    if (((& $Script:Fastboot devices 2>&1) -join "`n") -match "$($dev.Serial)\s+fastboot") { $fbReady = $true; break }
+    if ((Invoke-Fastboot -ArgsList @("devices") -IgnoreError) -match "$($dev.Serial)\s+fastboot") { $fbReady = $true; break }
 }
 if (-not $fbReady) { Write-Fail "Fastboot device not detected within 30s! Flash manually using fastboot 37.0.0: fastboot flash boot images\uefi_p2_pep_daily.img" }
-& $Script:Fastboot -s $dev.Serial flash boot (Join-Path $Script:ImagesDir "uefi_p2_pep_daily.img")
-if ($LASTEXITCODE -ne 0) { Write-Fail "fastboot flash boot failed!" }
-& $Script:Fastboot -s $dev.Serial reboot
+$fbFlashOut = Invoke-Fastboot -Serial $dev.Serial -ArgsList @("flash", "boot", (Join-Path $Script:ImagesDir "uefi_p2_pep_daily.img"))
+Write-Host $fbFlashOut
+$fbRebOut = Invoke-Fastboot -Serial $dev.Serial -ArgsList @("reboot")
+Write-Host $fbRebOut
 
 Write-Banner "WINDOWS 10 MOBILE 15254.603 INSTALLED SUCCESSFULLY!"
 Write-Host "  First boot (BootPrep + OOBE) takes ~5-8 minutes. Do not power off." -ForegroundColor Yellow

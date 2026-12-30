@@ -61,12 +61,39 @@ function Invoke-Adb {
     $all = @()
     if ($Serial) { $all += @("-s", $Serial) }
     $all += $ArgsList
-    $out = & $Script:AdbExe @all 2>&1
-    $code = $LASTEXITCODE
-    if (-not $IgnoreError -and $code -ne 0) {
-        Write-Fail "ADB failed (exit $code): adb $($all -join ' ')`n$($out -join "`n")"
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $out = & $Script:AdbExe @all 2>&1
+        $code = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $prevEap
     }
-    return ($out -join "`n")
+    $text = ($out | ForEach-Object { "$_" }) -join "`n"
+    if (-not $IgnoreError -and $code -ne 0) {
+        Write-Fail "ADB failed (exit $code): adb $($all -join ' ')`n$text"
+    }
+    return $text
+}
+
+function Invoke-Fastboot {
+    param([string]$Serial, [string[]]$ArgsList, [switch]$IgnoreError)
+    $all = @()
+    if ($Serial) { $all += @("-s", $Serial) }
+    $all += $ArgsList
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $out = & $Script:Fastboot @all 2>&1
+        $code = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $prevEap
+    }
+    $text = ($out | ForEach-Object { "$_" }) -join "`n"
+    if (-not $IgnoreError -and $code -ne 0) {
+        Write-Fail "Fastboot failed (exit $code): fastboot $($all -join ' ')`n$text"
+    }
+    return $text
 }
 
 function Invoke-AdbShell {
@@ -80,7 +107,7 @@ function Get-FileSha256Lower([string]$Path) {
 
 function Wait-TwrpDevice {
     Write-Step "Searching for $($Script:Profile.DeviceDisplayName) in TWRP Recovery..."
-    $lines = (& $Script:AdbExe devices 2>&1) | ForEach-Object { $_.ToString().Trim() }
+    $lines = (Invoke-Adb -ArgsList @("devices")) -split "`r?`n" | ForEach-Object { $_.Trim() }
     $rec = @()
     foreach ($l in $lines) {
         if ($l -match '^([A-Za-z0-9._:-]+)\s+recovery$') { $rec += $Matches[1] }

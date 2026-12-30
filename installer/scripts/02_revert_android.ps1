@@ -42,7 +42,8 @@ Write-Host "        (Ready to flash any OxygenOS / LineageOS .zip in TWRP)" -For
 if ($hasSysBak) {
     Write-Host "    [2] Full snapshot restore: restore GPT + boot.img + backed-up system_android.img" -ForegroundColor Green
 }
-$mode = Read-Host "  Select 1" $(if ($hasSysBak) { "or 2" } else { "" })
+$promptStr = if ($hasSysBak) { "  Select 1 or 2" } else { "  Select 1" }
+$mode = Read-Host $promptStr
 if ($mode -ne "1" -and -not ($mode -eq "2" -and $hasSysBak)) { Write-Fail "Invalid selection or cancelled." }
 
 Write-Host "`n  WARNING: This will WIPE Windows 10 Mobile (p27..p31) and restore Android partitions!" -ForegroundColor Yellow
