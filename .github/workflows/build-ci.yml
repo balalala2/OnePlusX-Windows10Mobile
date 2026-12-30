@@ -1,0 +1,61 @@
+name: Build UEFI, TWRP Helpers & Verify Scripts
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-22.04
+    container:
+      image: ubuntu:22.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build & verification toolchain
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential git python3 python3-pip python-is-python3 uuid-dev nasm \
+            acpica-tools gcc-arm-none-eabi crossbuild-essential-armel \
+            clang lld llvm gdisk ca-certificates
+          pip3 install --no-cache-dir pefile capstone keystone-engine
+
+      - name: Verify Python scripts & ACPI DSDT
+        run: |
+          python3 -m py_compile acpi/minasl.py acpi/build_pep_dsdt.py \
+            driver-patches/common_sign.py driver-patches/build_all_drivers.py \
+            driver-patches/squash_pil.py \
+            driver-patches/patches/*.py \
+            uefi/tools/pack_qcdt_bootimg.py
+          python3 acpi/build_pep_dsdt.py \
+            --base uefi/MSM8974Pkg/AcpiTables/OnePlusX_DSDT_PhaseS2_SIM2.aml \
+            --out  /tmp/test_pep_dsdt.aml
+          iasl -d -p /tmp/test_pep_dsdt /tmp/test_pep_dsdt.aml
+
+      - name: Cross-compile TWRP 64-bit ARM helpers (rawio, block_patch, rdmem)
+        run: |
+          make -C installer/twrp_helpers
+          file installer/twrp_helpers/rawio installer/twrp_helpers/block_patch installer/twrp_helpers/rdmem
+
+      - name: Setup EDK2 & build OnePlusX UEFI (daily + autotwrp)
+        run: |
+          bash uefi/setup_edk2.sh /tmp/edk2_deps
+          bash uefi/build_uefi.sh OnePlusX daily    --edk2-dir /tmp/edk2_deps --out-dir out/OnePlusX
+          bash uefi/build_uefi.sh OnePlusX autotwrp --edk2-dir /tmp/edk2_deps --out-dir out/OnePlusX
+          ls -lh out/OnePlusX/
+
+      - name: Upload CI build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: OnePlusX-UEFI-and-TWRP-Helpers
+          path: |
+            out/OnePlusX/bootpayload_OnePlusX_*.bin
+            installer/twrp_helpers/rawio
+            installer/twrp_helpers/block_patch
+            installer/twrp_helpers/rdmem

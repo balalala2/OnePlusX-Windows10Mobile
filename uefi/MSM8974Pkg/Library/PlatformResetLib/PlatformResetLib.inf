@@ -1,0 +1,34 @@
+## @file
+#  MSM8974 Platform ResetSystemLib (PS_HOLD @ 0xFC4AB000), virtual-mode safe
+#
+##
+
+[Defines]
+  INF_VERSION                    = 0x0001001A
+  BASE_NAME                      = PlatformResetLib
+  FILE_GUID                      = 8B4E3C12-9F5A-4D21-A8C3-150550000010
+  MODULE_TYPE                    = DXE_RUNTIME_DRIVER
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = ResetSystemLib|DXE_RUNTIME_DRIVER
+  CONSTRUCTOR                    = PlatformResetLibConstructor
+
+[Sources]
+  PlatformResetLib.c
+
+[Packages]
+  ArmPkg/ArmPkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  MdePkg/MdePkg.dec
+  MSM8974Pkg/MSM8974Pkg.dec
+
+[LibraryClasses]
+  ArmLib
+  BaseLib
+  DebugLib
+  DxeServicesTableLib
+  IoLib
+  UefiBootServicesTableLib
+  UefiRuntimeLib
+
+[Guids]
+  gEfiEventVirtualAddressChangeGuid

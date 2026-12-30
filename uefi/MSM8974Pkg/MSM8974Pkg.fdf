@@ -1,0 +1,174 @@
+[FV.FvMain]
+BlockSize          = 0x40
+NumBlocks          = 0         # This FV gets compressed so make it just big enough
+FvAlignment        = 8         # FV alignment and FV attributes setting.
+ERASE_POLARITY     = 1
+MEMORY_MAPPED      = TRUE
+STICKY_WRITE       = TRUE
+LOCK_CAP           = TRUE
+LOCK_STATUS        = TRUE
+WRITE_DISABLED_CAP = TRUE
+WRITE_ENABLED_CAP  = TRUE
+WRITE_STATUS       = TRUE
+WRITE_LOCK_CAP     = TRUE
+WRITE_LOCK_STATUS  = TRUE
+READ_DISABLED_CAP  = TRUE
+READ_ENABLED_CAP   = TRUE
+READ_STATUS        = TRUE
+READ_LOCK_CAP      = TRUE
+READ_LOCK_STATUS   = TRUE
+
+APRIORI DXE {
+  #
+  # PI DXE Drivers producing Architectural Protocols (EFI Services)
+  #
+  INF MdeModulePkg/Universal/PCD/Dxe/Pcd.inf
+
+  INF ArmPkg/Drivers/CpuDxe/CpuDxe.inf
+  INF ArmPkg/Drivers/ArmGicDxe/ArmGicDxe.inf
+  INF ArmPkg/Drivers/TimerDxe/TimerDxe.inf
+
+  INF MdeModulePkg/Core/Dxe/DxeMain.inf
+  INF MdeModulePkg/Core/RuntimeDxe/RuntimeDxe.inf
+  INF MdeModulePkg/Universal/WatchdogTimerDxe/WatchdogTimer.inf
+  INF MdeModulePkg/Universal/SecurityStubDxe/SecurityStubDxe.inf
+  INF MdeModulePkg/Universal/ResetSystemRuntimeDxe/ResetSystemRuntimeDxe.inf
+  INF EmbeddedPkg/RealTimeClockRuntimeDxe/RealTimeClockRuntimeDxe.inf
+  INF EmbeddedPkg/MetronomeDxe/MetronomeDxe.inf
+
+  #
+  # FAT filesystem + GPT/MBR partitioning
+  #
+  INF MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf
+  INF MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf
+  INF FatPkg/EnhancedFatDxe/Fat.inf
+  INF MdeModulePkg/Universal/Disk/UnicodeCollation/EnglishDxe/EnglishDxe.inf
+  INF MdeModulePkg/Universal/Variable/RuntimeDxe/VariableRuntimeDxe.inf
+
+  INF EmbeddedPkg/EmbeddedMonotonicCounter/EmbeddedMonotonicCounter.inf
+  INF MdeModulePkg/Universal/DevicePathDxe/DevicePathDxe.inf
+  INF MdeModulePkg/Universal/CapsuleRuntimeDxe/CapsuleRuntimeDxe.inf
+  INF MdeModulePkg/Universal/HiiDatabaseDxe/HiiDatabaseDxe.inf
+
+  INF MdeModulePkg/Universal/Console/ConPlatformDxe/ConPlatformDxe.inf
+  INF MdeModulePkg/Universal/Console/ConSplitterDxe/ConSplitterDxe.inf
+  INF MdeModulePkg/Universal/Console/GraphicsConsoleDxe/GraphicsConsoleDxe.inf
+
+  INF MdeModulePkg/Universal/BdsDxe/BdsDxe.inf
+}
+
+  INF MdeModulePkg/Core/Dxe/DxeMain.inf
+  
+  #
+  # PI DXE Drivers producing Architectural Protocols (EFI Services)
+  #
+  INF MdeModulePkg/Universal/PCD/Dxe/Pcd.inf
+  INF ArmPkg/Drivers/CpuDxe/CpuDxe.inf
+  INF ArmPkg/Drivers/ArmGicDxe/ArmGicDxe.inf
+  INF ArmPkg/Drivers/TimerDxe/TimerDxe.inf
+  INF MdeModulePkg/Core/RuntimeDxe/RuntimeDxe.inf
+  INF MdeModulePkg/Universal/SecurityStubDxe/SecurityStubDxe.inf
+  INF MdeModulePkg/Universal/CapsuleRuntimeDxe/CapsuleRuntimeDxe.inf
+  INF EmbeddedPkg/EmbeddedMonotonicCounter/EmbeddedMonotonicCounter.inf
+  INF MdeModulePkg/Universal/ResetSystemRuntimeDxe/ResetSystemRuntimeDxe.inf
+  INF EmbeddedPkg/RealTimeClockRuntimeDxe/RealTimeClockRuntimeDxe.inf
+  INF EmbeddedPkg/MetronomeDxe/MetronomeDxe.inf
+
+  #
+  # Multiple Console IO support
+  #
+  INF MdeModulePkg/Universal/Console/ConPlatformDxe/ConPlatformDxe.inf
+  INF MdeModulePkg/Universal/Console/ConSplitterDxe/ConSplitterDxe.inf
+  INF MdeModulePkg/Universal/Console/GraphicsConsoleDxe/GraphicsConsoleDxe.inf
+  INF MdeModulePkg/Universal/Console/TerminalDxe/TerminalDxe.inf
+
+  INF MdeModulePkg/Universal/WatchdogTimerDxe/WatchdogTimer.inf
+
+  #
+  # Virtual Keyboard
+  #
+  INF EmbeddedPkg/Drivers/VirtualKeyboardDxe/VirtualKeyboardDxe.inf
+
+  INF MSM8974Pkg/Drivers/MSM8974PkgDxe/MSM8974PkgDxe.inf
+  INF MSM8974Pkg/Drivers/MpParkDxe/MpParkDxe.inf
+  INF MSM8974Pkg/Drivers/UsbInitDxe/UsbInitDxe.inf
+  # INF MSM8974Pkg/Drivers/SdInitDxe/SdInitDxe.inf
+  INF MSM8974Pkg/Drivers/SimpleFbDxe/SimpleFbDxe.inf
+
+
+  # SoC Drivers (Cross-referenced from EFIDroid and Ben)
+  INF MSM8974Pkg/Drivers/BamDxe/BamDxe.inf
+  INF MSM8974Pkg/Drivers/BoardDxe/BoardDxe.inf
+  INF MSM8974Pkg/GPLDriver/GpioTlmmDxe/GpioTlmmDxe.inf
+  INF MSM8974Pkg/GPLDriver/GpioTlmmInterruptDxe/GpioTlmmInterruptDxe.inf
+  INF MSM8974Pkg/Drivers/SpmiDxe/SpmiDxe.inf
+  INF MSM8974Pkg/Drivers/Pm8x41Dxe/Pm8x41Dxe.inf
+  INF MSM8974Pkg/Drivers/GenericKeypadDeviceDxe/GenericKeypadDeviceDxe.inf
+  INF MSM8974Pkg/Drivers/KeypadDxe/KeypadDxe.inf
+  INF MSM8974Pkg/Drivers/ClockDxe/ClockDxe.inf
+  INF MSM8974Pkg/Drivers/SdhciMMCHSDxe/SdhciMMCHS.inf
+  
+  #
+  # FAT filesystem + GPT/MBR partitioning
+  #
+  INF MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf
+  INF MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf
+  INF FatPkg/EnhancedFatDxe/Fat.inf
+  INF MdeModulePkg/Universal/Disk/UnicodeCollation/EnglishDxe/EnglishDxe.inf
+
+  INF MdeModulePkg/Universal/Variable/RuntimeDxe/VariableRuntimeDxe.inf
+  INF MdeModulePkg/Universal/HiiDatabaseDxe/HiiDatabaseDxe.inf
+
+  #
+  # UEFI applications
+  #
+  INF ShellPkg/Application/Shell/Shell.inf
+!ifdef $(INCLUDE_TFTP_COMMAND)
+  INF ShellPkg/DynamicCommand/TftpDynamicCommand/TftpDynamicCommand.inf
+!endif #$(INCLUDE_TFTP_COMMAND)
+
+  #
+  # ACPI Support
+  #
+  INF MdeModulePkg/Universal/Acpi/AcpiTableDxe/AcpiTableDxe.inf
+  INF MdeModulePkg/Universal/Acpi/AcpiPlatformDxe/AcpiPlatformDxe.inf
+  INF MdeModulePkg/Universal/Acpi/BootGraphicsResourceTableDxe/BootGraphicsResourceTableDxe.inf
+  INF MSM8974Pkg/Drivers/SmBiosTableDxe/SmBiosTableDxe.inf
+  INF MdeModulePkg/Universal/SmbiosDxe/SmbiosDxe.inf
+  
+  # ACPI Tables
+  FILE FREEFORM = 7E374E25-8E01-4FEE-87F2-390C23C606CD {
+    # Omit static empty bgrt.acp to avoid duplicate BGRT with BootGraphicsResourceTableDxe
+    # SECTION RAW = MSM8974Pkg/AcpiTables/Stock/bgrt.acp
+    SECTION RAW = MSM8974Pkg/AcpiTables/Stock/csrt.acp
+    SECTION RAW = MSM8974Pkg/AcpiTables/Stock/dbg2.acp
+!if $(PHASE_C2_DAILY) == TRUE
+    SECTION RAW = MSM8974Pkg/AcpiTables/OnePlusX_DSDT_PhaseC2_GPU0_S6E3FA3_CMD.aml
+!else
+    SECTION RAW = $(DSDT_AML)
+!endif
+    SECTION RAW = MSM8974Pkg/AcpiTables/Stock/facp.acp
+    SECTION RAW = MSM8974Pkg/AcpiTables/Stock/facs.acp
+    SECTION RAW = MSM8974Pkg/AcpiTables/Stock/fpdt.acp
+    SECTION RAW = MSM8974Pkg/AcpiTables/Stock/gtdt.acp
+    # Phase A: 1-CPU MADT (CPU0 + GICD only) to avoid MP-Park hang on AP cores 1..3
+    SECTION RAW = MSM8974Pkg/AcpiTables/madt.acp
+    # Phase A: omit tpm2.acp (Android tz.mbn lacks Windows WinSecApp TPM2)
+    # SECTION RAW = MSM8974Pkg/AcpiTables/Stock/tpm2.acp
+    SECTION UI = "AcpiTables"
+  }
+
+  #
+  # Bds
+  #
+  INF MdeModulePkg/Universal/PrintDxe/PrintDxe.inf
+  INF MdeModulePkg/Universal/DevicePathDxe/DevicePathDxe.inf
+  INF MdeModulePkg/Universal/DisplayEngineDxe/DisplayEngineDxe.inf
+  INF MdeModulePkg/Universal/SetupBrowserDxe/SetupBrowserDxe.inf
+  INF MdeModulePkg/Universal/BdsDxe/BdsDxe.inf
+  INF MdeModulePkg/Application/UiApp/UiApp.inf
+  # INF MSM8974Pkg/Application/HtcOneM8MenuApp/HtcOneM8MenuApp.inf
+  # INF MSM8974Pkg/Drivers/LogoDxe/LogoDxe.inf
+
+  
+

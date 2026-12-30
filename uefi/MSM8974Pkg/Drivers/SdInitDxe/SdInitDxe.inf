@@ -1,0 +1,34 @@
+## @file
+#  SdInitDxe — power, pads, clocks and SDHCI mode for the OnePlus X microSD slot (SDC2)
+#  so Windows' sdport (SDC2 / QCOM2466 UID 1) can use it without PEP.
+##
+[Defines]
+  INF_VERSION                    = 0x0001001A
+  BASE_NAME                      = SdInitDxe
+  FILE_GUID                      = 8F2D4C61-3B7A-4E95-A0C8-5D1E6B2F7A93
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = SdInitDxeEntryPoint
+
+[Sources]
+  SdInitDxe.c
+
+[Packages]
+  ArmPkg/ArmPkg.dec
+  MdePkg/MdePkg.dec
+  MSM8974Pkg/MSM8974Pkg.dec
+
+[LibraryClasses]
+  ArmLib
+  BaseLib
+  DebugLib
+  IoLib
+  TimerLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gQcomPm8x41ProtocolGuid
+
+[Depex]
+  gEfiCpuArchProtocolGuid AND gQcomPm8x41ProtocolGuid

@@ -1,0 +1,48 @@
+# Reproducible ARM32 EDK2 UEFI + ACPI + TWRP Helper Build Container
+# Supports OnePlus X (onyx) and other Qualcomm Snapdragon 801 (MSM8974 / MSM8974PRO) ports.
+#
+# Build: docker build -t msm8974-wp10-edk2 -f docker/Dockerfile.edk2 .
+# Run  : docker run --rm -it -v "$PWD:/workspace" msm8974-wp10-edk2
+
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    git \
+    python3 \
+    python3-pip \
+    python-is-python3 \
+    uuid-dev \
+    nasm \
+    acpica-tools \
+    device-tree-compiler \
+    gcc-arm-none-eabi \
+    gcc-arm-linux-gnueabihf \
+    binutils-arm-linux-gnueabihf \
+    crossbuild-essential-armel \
+    clang \
+    lld \
+    llvm \
+    abootimg \
+    android-sdk-libsparse-utils \
+    unzip \
+    p7zip-full \
+    curl \
+    wget \
+    file \
+    xxd \
+    bison \
+    flex \
+    dosfstools \
+    mtools \
+    gdisk \
+    parted \
+    ntfs-3g \
+    libwin-hivex-perl \
+    && pip3 install --no-cache-dir pefile capstone keystone-engine \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /workspace
+CMD ["/bin/bash"]

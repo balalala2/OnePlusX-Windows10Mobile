@@ -1,0 +1,42 @@
+## @file
+#  MpParkDxe — brings CPU1..3 of MSM8974 (OnePlus X) out of reset into an
+#  ARM Parking Protocol v1 loop so Windows can start them from the MADT.
+#  Sequence ported from kernel_oneplus_onyx: platsmp.c (msm8974_release_secondary),
+#  krait-regulator.c (secondary_cpu_hs_init), scm-boot.c / scm.c (legacy SCM).
+##
+
+[Defines]
+  INF_VERSION                    = 0x0001001A
+  BASE_NAME                      = MpParkDxe
+  FILE_GUID                      = 6A1E3B5C-9D2F-4C71-8E44-0B7A51C0FE74
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = MpParkDxeEntryPoint
+
+[Sources.ARM]
+  MpParkDxe.c
+  ParkAsm.S
+
+[Packages]
+  ArmPkg/ArmPkg.dec
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  ArmLib
+  BaseLib
+  BaseMemoryLib
+  CacheMaintenanceLib
+  DebugLib
+  IoLib
+  MemoryAllocationLib
+  TimerLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[BuildOptions]
+  # Bisect knob: bitmask of APs to start (bit1=CPU1, bit2=CPU2, bit3=CPU3).
+  # 0xE = all three. Set e.g. -DMPPARK_CORE_MASK=0x2 to start CPU1 only.
+  GCC:*_*_ARM_CC_FLAGS = -DMPPARK_CORE_MASK=0xE
+
+[Depex]
+  gEfiCpuArchProtocolGuid

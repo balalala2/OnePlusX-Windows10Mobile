@@ -1,0 +1,39 @@
+## @file
+#  UsbInitDxe — enable the MSM8974 USB3 (DWC3, 0xF9200000) clocks so Windows'
+#  ufxsynopsys (UFN0 / QCOM2484) can touch the core without PEP.
+#  Clock list = kernel_oneplus_onyx clock-8974.c lookups for "msm_dwc3".
+##
+[Defines]
+  INF_VERSION                    = 0x0001001A
+  BASE_NAME                      = UsbInitDxe
+  FILE_GUID                      = 2B7C61D4-5E0A-4F38-9C1B-7D3E8A6F0B52
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = UsbInitDxeEntryPoint
+
+[Sources]
+  UsbInitDxe.c
+
+[Packages]
+  ArmPkg/ArmPkg.dec
+  MdePkg/MdePkg.dec
+  MSM8974Pkg/MSM8974Pkg.dec
+
+[LibraryClasses]
+  ArmLib
+  BaseLib
+  DebugLib
+  IoLib
+  TimerLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gQcomPm8x41ProtocolGuid
+
+[BuildOptions]
+  # 1 = after enabling clocks, read DWC3 GSNPSID (proves the core is clocked).
+  GCC:*_*_ARM_CC_FLAGS = -DUSBINIT_PROBE_CORE=1
+
+[Depex]
+  gEfiCpuArchProtocolGuid AND gQcomPm8x41ProtocolGuid

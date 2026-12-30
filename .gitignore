@@ -1,0 +1,53 @@
+# Build outputs & EDK2 dependencies
+out/
+.edk2_deps/
+uefi/workspace/
+uefi/BootShim/*.bin
+uefi/BootShim/*.elf
+uefi/ImageResources/
+installer/twrp_helpers/rawio
+installer/twrp_helpers/block_patch
+installer/twrp_helpers/rdmem
+
+# Strictly exclude ALL proprietary binaries, OS images, and firmware blobs
+*.ffu
+*.img
+*.img.gz
+*.nz.gz
+*.zst
+*.sys
+*.mbn
+*.exe
+*.dll
+*.wim
+*.cab
+*.ppkg
+*.appxbundle
+*.cat
+*.acdb
+
+# Strictly exclude private signing keys, personal EFS/MAC backups, and logs
+*.pfx
+*.pvk
+*.key
+*.cer
+*.PROVISION
+*.PROVISION_*
+bt_nv.bin
+wlan_mac.bin
+backups/
+efs_backup/
+installer/backups/
+installer/images/
+installer/tools/
+logs/
+donor_*/
+downloads/
+
+# Python / OS temp
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.bak
+*.tmp
