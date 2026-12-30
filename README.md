@@ -12,10 +12,11 @@ Want to try Windows 10 Mobile on your OnePlus X without compiling UEFI or patchi
 
 > **Download Complete Flashable ROM Bundle (`~1.86 GiB`, Clean Pre-OOBE + Partition & 1-Click Revert to Android):**
 > - **Pre-Built Flashable Package (Google Drive):** [Download OnePlusX_WP10_15254_Flashable](https://drive.google.com/drive/folders/1t1KZPXQ6wlxxuNk6PGn-g_wQD8qELxVk?usp=sharing)
-> - **UEFI Daily Image & TWRP Static Helpers:** [GitHub Releases](../../releases)
+> - **UEFI Daily Image & TWRP Static Helpers:** [GitHub Releases (`v1.0.0`)](https://github.com/balalala2/OnePlusX-Windows10Mobile/releases)
+> - **Complete Step-by-Step English Guide:** [`docs/INSTALL_GUIDE.md`](docs/INSTALL_GUIDE.md)
 >
 > Includes bundled `adb.exe`, legacy `fastboot.exe` (`37.0.0`, required to avoid the `37.0.3` `Fetching super` hang on OnePlus X LK), 64-bit `rawio` / `block_patch`, automatic per-device Wi-Fi/BT MAC extraction from `persist`, mandatory EFS backup, and 1-click Revert to Android.
-> See [`installer/README.md`](installer/README.md) for step-by-step flashing instructions.
+> See [`docs/INSTALL_GUIDE.md`](docs/INSTALL_GUIDE.md) (full walkthrough & troubleshooting) or [`installer/README.md`](installer/README.md) (quick reference).
 
 ---
 
@@ -49,7 +50,7 @@ OnePlusX-Windows10Mobile/
 ├── acpi/                   # Modular ASL fragments + PEP0 v2 DSDT builder (minasl + iasl verification)
 ├── driver-patches/         # Pure-Python Qualcomm driver patchers + PIL squasher + local test-cert script
 ├── installer/              # Self-contained Windows 1-click Backup / Partition / Flash / Revert-to-Android suite
-├── docs/                   # MSM8974 Porting Guide, Hardware Safety, Architecture Notes, Roadmap
+├── docs/                   # English Install Guide, MSM8974 Porting Guide, Hardware Safety, Architecture Notes, Roadmap
 └── .github/workflows/      # GitHub Actions CI for UEFI, TWRP helpers, and script verification
 ```
 
