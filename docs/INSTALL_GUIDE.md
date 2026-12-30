@@ -65,8 +65,8 @@ All installer and revert scripts enforce strict hardware safety protections (see
    - `README_EN.txt` & `README_VI.txt`
    - `Vietnamese\` *(Optional Vietnamese 1-click `.bat` launchers)*
    - `scripts\` *(English PowerShell 5.1 engine + `device_profiles\oneplus_onyx.json`)* & `scripts_vi\` *(Vietnamese engine)*
-   - `images\` (`manifest.json`, `uefi_p2_pep_daily.img`, `efiesp.img.gz`, `plat.img.gz`, `dpp_base.img.gz`, `mainos_p00.nz.gz` .. `mainos_p07.nz.gz`, `data_clean.nz.gz`, `WCNSS_qcom_wlan_nv.bin`, `gpt_onyx_android_ref.bin`)
-   - `tools\` (`adb.exe`, `fastboot.exe` 37.0.0, `twrp_bins\rawio`, `block_patch`, `ntfs-3g`)
+   - `images\` (`manifest.json`, `uefi_p2_pep_daily.img`, `efiesp.img.gz`, `plat.img.gz`, `dpp_base.img.gz`, `mainos_p00.nz.gz` .. `mainos_p07.nz.gz`, `data_clean.nz.gz`, `qcdsp28974.mbn.gz`, `WCNSS_qcom_wlan_nv.bin`, `gpt_onyx_android_ref.bin`)
+   - `tools\` (`adb.exe`, `fastboot.exe` 37.0.0, `twrp_bins\rawio`, `block_patch`, `ntfs-3g`, `ntfsfix`)
    - `backups\` *(Empty until Step 0 creates `backups\<serial>_android_stock\`)*
 
 ---

@@ -99,6 +99,26 @@ $dp = Invoke-AdbShell -Serial $dev.Serial -Cmd "gunzip -c /tmp/data_clean.nz.gz 
 if ($dp -notmatch 'BP_RC=0') { Write-Fail "Data flash failed:`n$dp" }
 Write-Host " OK" -ForegroundColor Green
 
+Write-Host "  Seeding Tier-1 EFS Sandbox (read-only from p10..p13, p17, p18) & MPSS firmware onto Data (p31)..." -NoNewline
+$ntfs3gBin  = Join-Path $Script:TwrpBins "ntfs-3g"
+$ntfsfixBin = Join-Path $Script:TwrpBins "ntfsfix"
+$dsp2Gz     = Join-Path $Script:ImagesDir "qcdsp28974.mbn.gz"
+if (-not (Test-Path $ntfs3gBin) -or -not (Test-Path $ntfsfixBin)) {
+    Write-Fail "Missing tools\twrp_bins\ntfs-3g or ntfsfix required to seed p31 EFS sandbox & modem firmware."
+}
+if (-not (Test-Path $dsp2Gz)) {
+    Write-Fail "Missing images\qcdsp28974.mbn.gz (MPSS modem firmware)!"
+}
+Invoke-Adb -Serial $dev.Serial -ArgsList @("push", $ntfs3gBin, "/tmp/ntfs-3g") | Out-Null
+Invoke-Adb -Serial $dev.Serial -ArgsList @("push", $ntfsfixBin, "/tmp/ntfsfix") | Out-Null
+Invoke-Adb -Serial $dev.Serial -ArgsList @("push", $dsp2Gz, "/tmp/qcdsp28974.mbn.gz") | Out-Null
+$efsRes = Invoke-AdbShell -Serial $dev.Serial -Cmd "chmod 755 /tmp/ntfs-3g /tmp/ntfsfix; umount /tmp/p31 2>/dev/null; /tmp/ntfsfix -d /dev/block/mmcblk0p31 >/dev/null 2>&1; mkdir -p /tmp/p31 && /tmp/ntfs-3g /dev/block/mmcblk0p31 /tmp/p31 && mkdir -p /tmp/p31/Users/Public/Documents/efs && dd if=/dev/block/mmcblk0p10 of=/tmp/p31/Users/Public/Documents/efs/bootmodem_fs1 bs=65536 2>/dev/null && dd if=/dev/block/mmcblk0p11 of=/tmp/p31/Users/Public/Documents/efs/bootmodem_fs2 bs=65536 2>/dev/null && dd if=/dev/block/mmcblk0p17 of=/tmp/p31/Users/Public/Documents/efs/bootmodem_fsg bs=65536 2>/dev/null && dd if=/dev/block/mmcblk0p18 of=/tmp/p31/Users/Public/Documents/efs/bootmodem_fsc bs=1024 2>/dev/null && dd if=/dev/block/mmcblk0p12 of=/tmp/p31/Users/Public/Documents/efs/oppooppodycnvbk bs=65536 2>/dev/null && dd if=/dev/block/mmcblk0p13 of=/tmp/p31/Users/Public/Documents/efs/oppooppostanvbk bs=65536 2>/dev/null && gunzip -c /tmp/qcdsp28974.mbn.gz > /tmp/p31/Users/Public/Documents/qcdsp28974.mbn && rm -f /tmp/qcdsp28974.mbn.gz && sync && md5sum /tmp/p31/Users/Public/Documents/qcdsp28974.mbn && umount /tmp/p31 && echo P31_MODEM_OK"
+if ($efsRes -notmatch 'P31_MODEM_OK') { Write-Fail "Failed seeding p31 EFS sandbox / qcdsp28974.mbn:`n$efsRes" }
+if ($mf.RawMd5.qcdsp2 -and ($efsRes.ToLower() -notmatch $mf.RawMd5.qcdsp2.ToLower())) {
+    Write-Fail "qcdsp28974.mbn MD5 mismatch on p31:`n$efsRes"
+}
+Write-Host " OK (EFS sandbox + MPSS MD5 verified)" -ForegroundColor Green
+
 Write-Step "6/6. Rebooting to Fastboot & flashing UEFI Daily to boot (p7)..."
 Invoke-Adb -Serial $dev.Serial -ArgsList @("reboot", "bootloader") -IgnoreError | Out-Null
 $fbReady = $false
