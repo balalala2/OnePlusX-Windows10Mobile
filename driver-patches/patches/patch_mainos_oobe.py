@@ -38,6 +38,9 @@ if sys_h.go("HardwareConfig"):
     s_delk("HardwareConfig")
 if sys_h.go(CT + "Session Manager\\AppCompatCache"):
     s_delk(CT + "Session Manager\\AppCompatCache")
+for ngc_k in (CT + "Cryptography\\Ngc\\PregenKeys", CT + "Cryptography\\Ngc\\KeyTransportKey"):
+    if sys_h.go(ngc_k):
+        s_delk(ngc_k)
 
 # Clean generic computer name (no personal identifier)
 for ck in (CT + "ComputerName\\ComputerName", CT + "ComputerName\\ActiveComputerName"):
@@ -85,11 +88,19 @@ M  = "Microsoft\\"
 CV = M + "Windows\\CurrentVersion\\"
 NT = M + "Windows NT\\CurrentVersion\\"
 
-# 2a. OOBE & Provisioning state
+# 2a. OOBE & Provisioning state (exact 8.U5 v3 reset so OOBE + AppInstaller run and register all UWP apps!)
 o_oobe = n.go(M + "Shell\\OOBE")
 if o_oobe:
+    oobe_del = {
+        "done", "appinstallercompleted", "bmrstate", "bmrsettingsversion",
+        "retaildemoflowinvoked", "isworkaccountsetup", "magnifierdefaultvalue",
+        "cdmaactivationdone", "nextsection", "isnotifyregionset", "eulaaccepted",
+        "fetchdatetimecompleted", "privacysettingspageaccepted", "ismsasetup",
+        "oobecomplete", "oobelaunchcount", "skipmachineoobe", "skipuseroobe",
+        "inprogress", "oobecompletetime", "defaultaccountcreated",
+    }
     for v in n.vals(o_oobe).values():
-        if v[0].lower() in ("oobecomplete", "oobelaunchcount", "skipmachineoobe", "skipuseroobe", "inprogress", "oobecompletetime", "defaultaccountcreated"):
+        if v[0].lower() in oobe_del:
             delv(M + "Shell\\OOBE", v[0])
 SET(M + "Shell\\OOBE", "OobeCompleteTime", 11, b"\x00" * 8)
 
@@ -105,6 +116,7 @@ dkids(CV + "DataMigrationFramework\\MigratorStatus")
 dkids(M + "Provisioning\\Results")
 dkids(M + "Provisioning\\Sessions")
 dvals_rx(M + "Provisioning\\Sessions")
+dkids(M + "Enrollments", r"^\{?[0-9A-Fa-f]{8}-")
 
 MV = M + "Multivariant\\Status"
 if n.go(MV + "\\CachedCRCs"): delk(MV + "\\CachedCRCs")
