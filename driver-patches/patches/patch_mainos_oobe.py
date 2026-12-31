@@ -42,13 +42,20 @@ for ngc_k in (CT + "Cryptography\\Ngc\\PregenKeys", CT + "Cryptography\\Ngc\\Key
     if sys_h.go(ngc_k):
         s_delk(ngc_k)
 
-# Clean generic computer name (no personal identifier)
+# Clean generic computer name & OnePlus X branding (remove leftover MI4LTE strings)
 for ck in (CT + "ComputerName\\ComputerName", CT + "ComputerName\\ActiveComputerName"):
     if sys_h.go(ck):
         s_sz(ck, "ComputerName", "OnePlusX")
 if sys_h.go(SV + "Tcpip\\Parameters"):
     s_sz(SV + "Tcpip\\Parameters", "Hostname", "OnePlusX")
     s_sz(SV + "Tcpip\\Parameters", "NV Hostname", "OnePlusX")
+if sys_h.go(CT + "USBFN"):
+    s_sz(CT + "USBFN", "ManufacturerString", "OnePlus")
+    s_sz(CT + "USBFN", "ProductString", "OnePlus X")
+for bth_svc in ("BthEnum", "bthl2cap", "BthLEEnum", "BTHPort", "RFCOMM"):
+    bk = SV + bth_svc + "\\Parameters\\Policy"
+    if sys_h.go(bk):
+        s_sz(bk, "PM_LocalDeviceName", "OnePlus X")
 
 # Clean any saved DHCP IP/Gateway from test network on Tcpip\Parameters\Interfaces
 o_if = sys_h.go(SV + "Tcpip\\Parameters\\Interfaces")
@@ -105,11 +112,16 @@ if o_oobe:
 SET(M + "Shell\\OOBE", "OobeCompleteTime", 11, b"\x00" * 8)
 
 dw(M + "PhoneProvisioner", "ColdBootDone", 0)
-for v in ("PostBootDone", "PostUpdate"):
+for v in ("PostBootDone", "PostUpdate", "CleanupDone"):
     o = n.go(M + "PhoneProvisioner")
     if o and v.lower() in n.vals(o):
         delv(M + "PhoneProvisioner", v)
 dw(M + "Provisioning\\Agent", "CurrentEvent", 0)
+o_pa = n.go(M + "Provisioning\\Agent")
+if o_pa and "status" in n.vals(o_pa):
+    delv(M + "Provisioning\\Agent", "Status")
+if n.go(CV + "DataMigrationFramework\\ManagerStatus"):
+    delk(CV + "DataMigrationFramework\\ManagerStatus")
 for g in kids(CV + "DataMigrationFramework\\ProvisioningStatus"):
     dkids(CV + "DataMigrationFramework\\ProvisioningStatus\\" + g)
 dkids(CV + "DataMigrationFramework\\MigratorStatus")
@@ -117,6 +129,19 @@ dkids(M + "Provisioning\\Results")
 dkids(M + "Provisioning\\Sessions")
 dvals_rx(M + "Provisioning\\Sessions")
 dkids(M + "Enrollments", r"^\{?[0-9A-Fa-f]{8}-")
+
+# Remove leftover MI4LTE branding in SOFTWARE
+def s_sw_sz(p, nm, v): SET(p, nm, 1, (v + "\0").encode("utf-16le"))
+for bp in (
+    M + "PolicyManager\\current\\Device\\Bluetooth",
+    M + "PolicyManager\\Providers\\f3d702f7-0fe2-4b80-8ec8-215ec4a090b6\\default\\Device\\Bluetooth",
+):
+    if n.go(bp):
+        s_sw_sz(bp, "LocalDeviceName", "OnePlus X")
+if n.go(M + "Phone\\PerSIMSettings\\__IMSI"):
+    s_sw_sz(M + "Phone\\PerSIMSettings\\__IMSI", "WiFiCallingOperatorName", "OnePlus X")
+if n.go(M + "UIX\\ProductFeatures"):
+    dw(M + "UIX\\ProductFeatures", "WiFiToWLAN", 0)
 
 MV = M + "Multivariant\\Status"
 if n.go(MV + "\\CachedCRCs"): delk(MV + "\\CachedCRCs")
