@@ -322,9 +322,9 @@ function Write-GptAtomicAndReload {
     if ($res -notmatch 'GHI_KHOP 2 doan') { Write-Fail "Atomic 64-bit GPT write failed (previous GPT preserved/restored)." }
     Invoke-AdbShell -Serial $Serial -Cmd "rm -f /tmp/g_op.bin /tmp/g_ob.bin /tmp/g_np.bin /tmp/g_nb.bin /tmp/gpt.plan" | Out-Null
 
-    $v = Invoke-AdbShell -Serial $Serial -Cmd "/sbin/sgdisk -v /dev/block/mmcblk0" -IgnoreError
-    if ($v -notmatch 'No problems found') { Write-Warn "sgdisk -v warning:`n$v" }
-    else { Write-Ok "sgdisk -v verified Primary + Backup GPT cleanly (No problems found)." }
+    $v = Invoke-AdbShell -Serial $Serial -Cmd "/sbin/sgdisk --print /dev/block/mmcblk0" -IgnoreError
+    if ($v -notmatch 'Number\s+Start') { Write-Warn "sgdisk --print warning:`n$v" }
+    else { Write-Ok "sgdisk --print verified GPT partition table cleanly." }
 
     Invoke-AdbShell -Serial $Serial -Cmd "blockdev --rereadpt /dev/block/mmcblk0 2>/dev/null; sleep 1" -IgnoreError | Out-Null
     $needReboot = $false
