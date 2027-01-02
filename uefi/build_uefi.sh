@@ -51,6 +51,11 @@ if command -v iasl >/dev/null 2>&1; then
 fi
 
 mkdir -p "$UEFI_DIR/workspace" "$OUT_DIR"
+OUT_DIR="$(cd "$OUT_DIR" && pwd)"
+EDK_ROOT="$(cd "$EDK_ROOT" && pwd)"
+if [ -n "$DT_IMG" ] && [ -f "$DT_IMG" ]; then
+  DT_IMG="$(cd "$(dirname "$DT_IMG")" && pwd)/$(basename "$DT_IMG")"
+fi
 export PACKAGES_PATH="$EDK_ROOT/edk2:$EDK_ROOT/edk2-platforms:$UEFI_DIR"
 export WORKSPACE="$UEFI_DIR/workspace"
 export EDK_TOOLS_PATH="$EDK_ROOT/edk2/BaseTools"
